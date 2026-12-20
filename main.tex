@@ -41,14 +41,15 @@ Beijing Normal-Hong Kong Baptist University, Zhuhai, China\par}
 \end{center}
 \vspace{3pt}
 \begin{abstract}
-How long can the win/loss sequence of a subtraction game take to become
-periodic if only one move varies? For moves $4,6,10,c$ with $c=14k+1$ and
-$k\ge1$, the least outcome preperiod is $14k^2+47k+10$. The Sprague--Grundy
-sequence becomes periodic exactly eight heaps later. Both least eventual
-periods are 14. This disproves the linear preperiod bound suggested by
-Zhang's outcome question even under a constant-period restriction. We give
-a word construction and a Lean-verified classification of both invariants
-for all $c>10$, including a bound on the mean preperiod.
+We determine the least periods and preperiods of the win/loss and
+Sprague--Grundy sequences for the subtraction game with moves $4,6,10,c$
+for every integer $c>10$. For $c=14k+1$ with $k\ge1$, both least periods
+are 14. The win/loss sequence has least preperiod $14k^2+47k+10$,
+and the Grundy sequence starts its cycle exactly eight heaps later.
+Thus three fixed moves and one varying move suffice for a quadratic
+outcome preperiod at constant period. The classification gives a mean
+outcome preperiod of $N^2/588+O(N)$ over $11\le c\le N$. We give an
+explicit word construction and verify the classification in Lean.
 \end{abstract}
 \noindent{\small\textit{2020 Mathematics Subject Classification.} Primary 91A46.}
 
@@ -66,13 +67,15 @@ smallest positive eventual period of $u$ and $\ell(u)$ for the earliest
 index from which \emph{some} positive period works.
 
 Zhang \cite[Conjectures 1.2 and 1.3, Remark 2]{zhang} asked about linear
-growth and eventual affine formulas on residue classes when one move is
-added to a fixed set. Zhao, Zhang and Shi \cite[Theorem 1]{zhao} disproved
-the general conjectures. Their two examples have outcome preperiods $c-1$
-and zero, even though their Grundy preperiods are quadratic. Pan
-\cite[Theorem 1]{pan} gave infinitely many fixed bases with quadratic
-periods and zero preperiods along suitable progressions. These results
-leave a distinct question about the outcome preperiod alone.
+growth and eventual affine formulas when one move varies over a fixed base.
+Zhao, Zhang and Shi \cite[Theorem 1]{zhao} obtained quadratic Grundy
+preperiods with outcome preperiods $c-1$ and zero. Pan \cite[Theorem 1]{pan}
+gave quadratic periods with zero preperiods for infinitely many bases.
+Ananthanarayanan \cite{counter} obtained exponential outcome preperiods
+with 91 fixed moves. In Appendix~\ref{app:comparison} we derive quadratic
+outcome preperiods at constant period from his simulation theorem
+\cite{tape} and from QingCaiA's formulas for three varying moves \cite{ward}.
+Our construction fixes just $4,6,10$.
 
 \begin{theorem}\label{thm:main}
 For $k\ge1$ put $c=14k+1$ and $d=14k^2+47k+10$. Then
@@ -81,10 +84,10 @@ For $k\ge1$ put $c=14k+1$ and $d=14k^2+47k+10$. Then
 \]
 \end{theorem}
 \noindent
-In particular $14d=c^2+45c+94$. Thus $\qW/c$ is unbounded even on
-games of least period 14. Any finite collection of affine formulas on
-residue classes would give a linear upper bound, so this possibility is
-also excluded for the outcome preperiod.
+Since $14d=c^2+45c+94$, no linear upper bound holds for $\qW$. Thus no
+fixed modulus can give an eventual affine formula on every residue class.
+Theorem~\ref{thm:table} determines all four minima for every $c>10$.
+Only $c\equiv1\pmod{14}$ contributes quadratic growth for this base.
 
 \newpage
 \section{A pair of blocks moves across the row}
@@ -354,9 +357,11 @@ the claimed minima. Theorem~\ref{thm:main} supplies $r=1$.
 
 \newpage
 \section{Formal proof and reproducibility}
-The Lean 4.19.0 proofs cover both theorems and Corollary 4 for unbounded
-parameters. They use the standard library. The proofs of the recurrence
-use block induction independently of the finite reductions above.
+The Lean 4.19.0 proofs cover Theorems~\ref{thm:main}
+and~\ref{thm:table} and Corollary~4 for unbounded parameters.
+They use the standard library and prove the recurrence by block induction
+independently of the finite reductions above. Appendix~\ref{app:comparison}
+is a mathematical comparison outside the scope of the Lean development.
 
 \paragraph{State invariant.}
 At heap $n$ store the preceding ten digits $h$ and the preceding $c$
@@ -386,11 +391,24 @@ The theorem \word{Delay.Table.corollary4} clears the positive denominator.
 
 \paragraph{Replay.}
 With Python 3.10 or later and Lean 4.19.0, run
-\word{python replay.py -{}-extra} in the directory containing the ancillary
-files. This regenerates both sets of scans, rebuilds seven modules,
-replays the proofs in a fresh kernel environment and checks both
-recurrences. The only axioms used are \word{propext},
-\word{Classical.choice} and \word{Quot.sound}.
+\word{python replay.py -{}-extra} in the directory containing the proof
+files. This regenerates both sets of scans, rebuilds seven modules and
+replays the proofs in a fresh kernel environment. The only axioms used
+are \word{propext}, \word{Classical.choice} and \word{Quot.sound}.
+The last step independently computes both recurrences in Python. The
+following examples illustrate how the two starting points separate.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$c$ & $c\bmod 14$ & $\qW$ & $\qG$ & $\pW=\pG$\\
+\midrule
+15 & 1 & 71 & 79 & 14\\
+16 & 2 & 0 & 26 & 34\\
+17 & 3 & 22 & 26 & 7\\
+141 & 1 & 1880 & 1888 & 14\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \paragraph{Contributions and use of AI.}
 Hecheng Xu initiated the project, set the research direction, and
@@ -399,12 +417,67 @@ OpenAI Codex searched the literature, found the construction, derived
 the proofs, wrote the code, formalized the proofs in Lean, and drafted
 the manuscript. A separate Codex agent checked the formal statements
 against the manuscript and proved the equivalence of the definitions
-of minimality. Hecheng Xu personally reviewed and approved the manuscript.
+of minimality. Hecheng Xu reviewed and approved the original manuscript.
+Codex also prepared the literature update and the comparison in the appendix.
+
+\newpage
+\appendix
+\section{Related constructions}\label{app:comparison}
+\paragraph{Three varying moves.}
+QingCaiA \cite{ward} gives formulas for $(P-x,2P-x,2P+x)$ with
+$P>4x>0$. In the case $2x\mid P$, putting $x=7$ and $P=14k$
+gives the moves $14k-7,28k-7,28k+7$ for $k\ge3$. Both least periods
+are 14. Substitution gives outcome and Grundy preperiods
+$42k^2-56k+21$ and $42k^2-42k+14$, respectively. All three moves
+grow with $k$, and the gap between the onsets is $14k-7$.
+
+\paragraph{One varying move.}
+Ananthanarayanan \cite[Theorem 1]{counter} uses 91 fixed moves and
+$c=256n-122$ for $n\ge2$. The outcome preperiod is $256n\,2^n+178$
+and the least outcome period is $256n$.
+
+\paragraph{A consequence of circular-tape simulation.}
+We derive a constant-period example from Ananthanarayanan's simulation
+theorem \cite[Theorem 1]{tape}. His sequence records losses. Complementing
+it preserves every period and onset. Consider a machine moving one cell per
+step on a circular tape of $n\ge2$ zeros. Its output at each step is the
+new state and the symbol written. At step zero it writes a unique marker
+$\#$ and enters the waiting state. While waiting it copies each symbol
+and starts a scan upon reading $\#$. A scan copies ones, replaces the
+first zero by a one and resumes waiting. If the scan reaches $\#$ first,
+the machine outputs the stopped state and zero from that step on. The four
+states (initial, waiting, scanning, stopped) and the three symbols each
+fit in two bits, with the initial state and blank encoded by zero.
+
+At step $jn$ for $1\le j\le n$, the marker starts a scan with exactly
+$j-1$ ones following it. Indeed, each of the first $n-1$ scans adds
+one more. The last scan begins at $n^2$ and returns to the marker
+without finding a zero. The machine's output first becomes constant
+at $b=n^2+n$, since the stopped state has never appeared earlier.
+The simulation gives a fixed base and constants $W>D>0$ with added
+move $c=Wn-D$. The machine's constant tail gives outcome period $W$
+from $W(b+n)$. Conversely, any outcome period from $s$ is a multiple
+of $W$ and induces a machine period from $\lceil s/W\rceil$, so
+$\lceil s/W\rceil\ge b$. Thus for the simulated outcome sequence $u$,
+\[
+ p(u)=W,\qquad W(b-1)<\ell(u)\le W(b+n),\qquad
+ \ell(u)=c^2/W+O(c).
+\]
+The simulation leaves the base size and period unspecified. For
+$\{4,6,10\}$, Theorem~\ref{thm:main} gives period 14 and both onsets exactly.
 
 \begingroup\small
-\begin{thebibliography}{3}
+\begin{thebibliography}{6}
+\raggedright
+\setlength{\itemsep}{2pt}
+\bibitem{counter} A. Ananthanarayanan, \emph{Exponential periods and preperiods in
+subtraction games}, \href{https://github.com/AniruthAnanth/subtraction-periods/blob/b607dd53e3c93c8212609d0e62345cd6dd99757b/paper/subtraction-periods.pdf}{GitHub, revision \word{b607dd5}} (2026).
+\bibitem{tape} A. Ananthanarayanan, \emph{Subtraction games simulate circular tapes},
+\href{https://github.com/AniruthAnanth/subtraction-machines/blob/f6ccb565789bf52daa20c95d0e1df3ba408f2995/paper/circular-tapes.pdf}{GitHub, revision \word{f6ccb56}} (2026).
 \bibitem{pan} Y. Pan, \emph{Quadratic periods after adjoining one move to a
 fixed subtraction game}, \href{https://arxiv.org/abs/2611.31336v2}{arXiv:2611.31336v2} (2026).
+\bibitem{ward} QingCaiA, \emph{Quadratic transients on a line of three-move
+subtraction games}, \href{https://doi.org/10.5281/zenodo.25126565}{Zenodo, doi:10.5281/zenodo.25126565} (2026).
 \bibitem{zhang} S. Zhang, \emph{On the linearity of the periods of subtraction games},
 Theoretical Computer Science \textbf{985} (2024), 114350.
 \href{https://doi.org/10.1016/j.tcs.2023.114350}{doi:10.1016/j.tcs.2023.114350}.
