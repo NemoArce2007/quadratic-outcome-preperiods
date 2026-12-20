@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>只循环 14 项，为何要等这么久？ · 取石游戏 OI 题解</title>
+<style>
+:root{--paper:#f7f8f4;--ink:#11273d;--blue:#194fc2;--muted:#556577;--line:#d5dcd9;--warm:#ffb341;--light:#e8efff;--mono:"Cascadia Mono",Consolas,monospace;--serif:Georgia,"Songti SC","SimSun",serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:78px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.86 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav,footer{max-width:1190px;margin:auto;padding:0 38px}
+header{position:sticky;top:0;z-index:10;background:#f7f8f4fa;border-bottom:1px solid var(--line)}
+nav,.brand,.flex,.tools,.between,.unit,.picks,.heroStats,.legend{display:flex;align-items:center}
+nav,.between{justify-content:space-between}
+nav{height:66px;gap:15px}
+a{text-decoration:none;color:var(--blue)}
+nav a{font-size:14px;color:var(--muted);white-space:nowrap}
+nav a:hover,nav a.live{color:var(--blue);text-decoration:underline;text-underline-offset:7px}
+.links{display:flex;gap:26px;overflow:auto;scrollbar-width:none;padding:8px 0}
+.brand{font-weight:800;gap:10px;color:var(--ink);font-size:16px;letter-spacing:.05em}
+.brand em{font:13px var(--mono);letter-spacing:0;border-left:1px solid #9eacb9;padding-left:12px;margin-left:4px;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(38px,4.05vw,57px);font-weight:840;margin:15px 0 20px}
+h2{font-size:clamp(25px,2.4vw,35px);margin:7px 0 16px}
+h3{font-size:19px;margin:26px 0 11px}
+p+p{margin-top:12px}strong{font-weight:720}
+small,.small{font-size:14px;color:var(--muted);line-height:1.7}
+.mono,code,pre,output,input{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.96em;background:#e7ecee;padding:2px 5px;border-radius:4px;color:#163758}
+.eyebrow{font:700 13px/1.5 var(--mono);color:var(--blue);letter-spacing:.1em}
+.eyebrow:before{content:"";display:inline-block;height:8px;width:8px;background:currentColor;margin-right:9px}
+button,input,summary{cursor:pointer}
+button{color:var(--ink);font:inherit;font-size:14px;border:1px solid #c6d1dd;padding:6px 13px;border-radius:7px;background:white;line-height:1.65;min-height:36px}
+button:hover{border-color:var(--blue);color:var(--blue)}
+button[aria-pressed=true],.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#093ea9;color:white}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #f79523;outline-offset:3px}
+input[type=range]{accent-color:var(--blue);min-width:50px;flex:1;margin:0;height:26px}
+input[type=number]{max-width:92px;padding:6px 8px;font-size:18px;background:white;color:var(--ink);border:1px solid #bdc9d5;border-radius:6px}
+.hero{display:grid;grid-template-columns: .95fr 1.05fr;gap:5.3%;align-items:center;padding:60px 0 56px}
+.hero p{font-size:17px;color:#334b60}
+.accent{color:var(--blue)}
+.hero h1 span{white-space:nowrap}
+.hero h1 b{font:700 1.14em/1 var(--serif);letter-spacing:-.045em}
+.panel{border-radius:14px;border:1px solid var(--line);padding:24px;background:#fff;min-width:0}
+.dark{background:#102942;color:#fafbff;border:1px solid #183550;box-shadow:0 13px 26px -20px #05234480}
+.dark .small,.dark small{color:#bacee3}
+.hero .tools{gap:12px;margin-top:27px;border-top:1px solid var(--line);padding-top:19px}
+.tools{gap:10px}
+.tools output{font-size:20px;font-weight:700;white-space:nowrap}
+.step{font:19px var(--mono);width:36px;height:36px;padding:0;flex:none}
+.heroStats{margin:14px 0 22px;gap:9%;white-space:nowrap}
+.heroStats b{font:700 26px/1.2 var(--mono);display:block}
+.hero .read{font-size:15px;font-weight:700;border-bottom:1px solid #7f9ee0;padding-bottom:4px}
+#matrixWrap{overflow:auto;max-height:368px;margin:18px 0 14px;scrollbar-color:#4d6b88 #14273a}
+#matrix{display:grid;gap:4px;font:14px var(--mono);align-items:center;text-align:center}
+#matrix span{font-size:12px;color:#a5bfd8}
+#matrix .trailer{letter-spacing:.04em;color:#dbe7fc;font-size:13px}
+#matrix button{min-height:24px;padding:0;border-radius:4px;font:600 13px var(--mono);border:1px solid transparent;background:#31506c;color:#f1f8ff}
+#matrix .blockA{background:#b8d8ff;color:#102d4c}
+#matrix .blockD{background:#3166d5}
+#matrix .blockB,#matrix .blockC,#matrix .blockF{background:var(--warm);color:#4b3000}
+#matrix button:hover,#matrix button.selected{outline:2px solid white;outline-offset:-2px;color:#fff;background:#06203b}
+#sampleBlock{border-top:1px solid #36516b;margin-top:13px;padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:14px var(--mono);color:#bfdbff}
+#sampleBlock b{letter-spacing:.1em;color:#fff;font-size:17px}
+.legend{font-size:13px;gap:14px;flex-wrap:wrap;color:#c2d6ea}
+.dot{display:inline-block;width:10px;height:10px;background:var(--warm);border-radius:2px;margin-right:6px}
+.c1{background:#b8d8ff}.c2{background:#3166d5}
+.chap{display:grid;grid-template-columns:24% minmax(0,1fr);gap:4.5%;border-top:1px solid #bfcbd2;padding:60px 0 62px}
+aside{border-top:3px solid var(--ink);padding-top:14px}
+aside p{font-size:15px;color:var(--muted);margin:9px 0}
+aside strong{display:block;margin-top:10px;font-size:18px}
+aside .n{font:italic 38px var(--serif);color:var(--blue)}
+article{min-width:0}
+article .panel,article details,article .note,article .formula,article pre{margin-top:20px}
+article .panel+p,.note+p,details+p,.formula+p{margin-top:18px}
+.note{background:#e9eff9;border-left:4px solid var(--blue);padding:15px 19px;font-size:15px}
+.formula{font:20px/1.75 var(--serif);color:#153c82;border-block:1px solid #c9d5df;padding:13px 0;text-align:center;overflow-wrap:anywhere}
+.between{gap:10px;flex-wrap:wrap}
+.picks,.unit{gap:8px;flex-wrap:wrap}
+.picks button{font-size:14px;padding:6px 11px}
+.nospace{white-space:nowrap}
+#dpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
+#dpgrid button{padding:10px 0;text-align:center}
+#dpgrid b{display:block;font:700 20px/1.7 var(--mono)}
+#dpgrid small{display:block;font-size:13px}
+#dpgrid .good{background:#e2f5ed;border-color:#79b49f;color:#115941}
+#dpgrid .good small{color:#115941}
+#dpgrid button:disabled{background:#f0f2f4;opacity:.72;color:#687b8e}
+#dpwhy{min-height:54px}
+#mex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#mex b{border:1px dashed #bacbde;font:16px var(--mono);padding:6px 10px;border-radius:5px;color:#64788e}
+#mex .has{background:#edf1f6;text-decoration:line-through}
+#mex .pick{background:var(--blue);color:white;border:1px solid var(--blue)}
+details{background:#fff;border:1px solid var(--line);border-radius:8px}
+summary{font-size:15px;font-weight:700;color:#1a4264;padding:14px 18px}
+details[open] summary{border-bottom:1px solid var(--line)}
+.inside{padding:18px}
+pre{margin:0;padding:19px;white-space:pre;overflow:auto;color:#d8e9ff;font:14px/1.7 var(--mono);background:#102942;border-radius:8px;tab-size:4}
+details pre{margin-top:0;border-radius:0 0 7px 7px}
+#contrast{display:grid;grid-template-columns:65px repeat(14,minmax(0,1fr));gap:4px;margin:20px 0 15px;align-items:center;text-align:center}
+#contrast span{font:13px var(--mono);color:var(--muted);text-align:left}
+#contrast b{font:16px/2 var(--mono);background:#e1f2ed;border-radius:3px;color:#146447}
+#contrast .diff{color:#873e0c;background:#ffdfaa;font-weight:750}
+#qmsg{min-height:50px}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;line-height:1.6;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px}
+th{font-weight:600;background:#edf2f5}
+tr.hot td{background:#fff1d5;color:#683809}
+.selectedRow td{background:var(--light);color:#0d429e;font-weight:700}
+#gapTable td:first-child,#theTable td{font-family:var(--mono)}
+#rButtons{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:12px}
+#rButtons button{font:15px var(--mono);padding:6px 0}
+#rButtons button:disabled{opacity:.3}
+#numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+#numbers b{display:block;font:700 27px/1.6 var(--mono);color:var(--blue)}
+#match{color:#155542;background:#e4f6ed;padding:12px;font-size:14px}
+#chart{display:block;width:100%;height:auto;margin:10px 0;overflow:visible}
+#chart text{font:13px var(--mono);fill:#426077}
+#chartBox .legend{color:var(--muted)}
+#chartBox .tools{margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.proof{display:grid;grid-template-columns:105px 1fr;gap:12px 15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.proof b{color:#194580}
+.proof code{overflow-wrap:anywhere}
+footer{border-top:1px solid #bfcbd2;padding-top:24px;padding-bottom:40px;font-size:13px;color:var(--muted)}
+footer .between{align-items:start}
+@media(max-width:980px){
+.hero{gap:22px;grid-template-columns:1fr 1fr}.hero h1{font-size:36px}.panel{padding:17px}.heroStats{gap:6%}.brand em{display:none}
+.links{gap:16px}.chap{grid-template-columns:21% minmax(0,1fr);gap:4%}main,nav,footer{padding-inline:24px}
+}
+@media(max-width:780px){
+.hero{grid-template-columns:1fr;padding:36px 0;gap:30px}.hero h1{font-size:clamp(31px,7.7vw,45px)}.hero p{font-size:16px}.heroStats{gap:12%}
+.chap{grid-template-columns:1fr;gap:12px;padding:35px 0}
+aside{border:0;padding:0;display:flex;align-items:center;gap:14px}aside .n{font-size:27px}aside strong{margin:0;font-size:14px;color:var(--blue)}aside p{display:none}
+nav{height:auto;padding-block:10px 0;flex-direction:column;align-items:stretch;gap:0}
+.brand{font-size:14px}.brand svg{width:23px;height:23px}.brand em{display:block;font-size:11px}.links{justify-content:space-between;gap:14px}nav a{font-size:13px}
+html{scroll-padding-top:92px}.tools{gap:8px}#rButtons{grid-template-columns:repeat(7,minmax(0,1fr))}#contrast{grid-template-columns:42px repeat(14,minmax(0,1fr));gap:2px}#contrast span{font-size:12px}#contrast b{font-size:14px}
+#matrix{gap:3px}.hero .tools{margin-top:18px}.heroStats b{font-size:23px}
+}
+@media(max-width:520px){
+main,nav,footer{padding-inline:16px}.panel{padding:14px}.picks{gap:5px}.tools output{font-size:16px}#dpgrid{grid-template-columns:1fr 1fr}
+#numbers{gap:2px}#numbers small{font-size:12px}#numbers b{font-size:22px}.formula{font-size:17px}.proof{grid-template-columns:1fr;gap:3px}.heroStats{gap:0;justify-content:space-between}.legend{gap:9px;font-size:12px}
+.eyebrow{font-size:12px}h2{font-size:25px}#matrix .trailer{font-size:11px}.links{gap:12px}
+#contrast b{font-size:12px}#contrast{gap:1px}.inside{padding:14px}th,td{padding:8px 9px}.note{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body><header><nav>
+<a href="#home" class="brand"><svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true"><path fill="#194fc2" d="M0 0h9v9H0zm0 11h9v9H0zm11 0h9v9h-9zm-11 11h9v9H0zm11 0h9v9h-9zm11 0h9v9h-9z"/><path fill="#e68211" d="M22 0h9v9h-9z"/></svg>取石游戏 <em>OI 题解 · 进阶</em></a>
+<div class="links"><a href="#dp">递推</a><a href="#cycle">找环</a><a href="#blocks">分块</a><a href="#classes">分类</a><a href="#average">求和</a><a href="#lean">证明</a></div>
+</nav></header>
+<main id="home">
+<noscript>交互部分需要启用 JavaScript。所有计算均在浏览器本地完成。</noscript>
+<section class="hero">
+<div><div class="eyebrow">组合博弈　/　从打表到证明</div>
+<h1>周期只有 <b>14</b> 项，<br>为何要等 <b class="accent" id="heroD">796</b> 项？</h1>
+<p>两人轮流从一堆石子中拿走 <strong>4、6、10 或 <span id="heroC">85</span> 颗</strong>，不能拿的人输。把初始堆大小从 0 依次增大，记录每局先手的胜负。这个 01 串从哪里开始永远重复？</p>
+<div class="tools"><output id="kLabel" for="k">k = 6</output><button class="step" id="km" aria-label="减小 k">−</button><input type="range" id="k" aria-label="定理 1 参数 k" min="1" max="24" value="6"><button class="step" id="kp" aria-label="增大 k">+</button></div>
+<div class="heroStats"><div><small>c = 14k + 1</small><b id="hc"></b></div><div><small>胜负起点</small><b class="accent" id="hw"></b></div><div><small>SG 起点</small><b id="hg"></b></div><div><small>周期</small><b id="hp"></b></div></div>
+<a href="#dp" class="read">从第一行 DP 开始　↓</a>
+</div>
+<div class="panel dark"><div class="between"><strong>把 SG 数组折成行</strong><span class="small mono" id="dimensions"></span></div>
+<div id="matrixWrap"><div id="matrix"></div></div>
+<div class="legend"><span><i class="dot c1"></i>重复块 A</span><span><i class="dot"></i>移动的块</span><span><i class="dot c2"></i>留下的 D</span></div>
+<div id="sampleBlock" aria-live="polite"></div>
+<div class="small" style="margin-top:8px">点任一字母看它代表的 14 个 SG 值。最右侧是每行余下的 5 项。</div></div>
+</section>
+<section class="chap" id="dp"><aside><div class="n">01</div><strong>必胜态与必败态</strong><p>需要的基础只有一维 DP、数组下标和取模。SG 值可以在这里现学。</p></aside>
+<article><h2>先把它当一道普通的 DP 题</h2>
+<p>固定第四种取法 <i>c</i>。用 <code>n</code> 表示当前石子数。每次拿完就换人，所以只要有一步能把对方送到必败态，当前玩家就能赢。所有合法走法都把对方送到必胜态，当前玩家就输。没有合法走法也算输。</p>
+<p><strong>先算一个小例子。</strong> 固定 <code>c = 15</code>。下方每一格是你可以留给对手的局面。点一格走过去，也可以按“下一项”看数组怎样填。</p>
+<div class="panel"><div class="between"><strong id="heapLabel"></strong><div class="picks"><button id="prev">上一项</button><button id="next" class="primary">下一项</button><button id="reset">回到 15</button></div></div>
+<div class="tools" style="margin-top:12px"><small>0</small><input aria-label="剩余石子" id="heap" type="range" min="0" max="100" value="15"><small>100</small></div>
+<div id="dpgrid"></div><div id="dpwhy" aria-live="polite"></div>
+<hr><strong>同一局面，用一个整数记录更多信息</strong>
+<div id="mex"></div><div id="explain" class="small"></div></div>
+<h3>SG 值是怎么求的？</h3>
+<p>SG 是 Sprague–Grundy 的缩写。它给每个局面分配一个非负整数。收集所有合法后继的 SG 值，找出其中没出现的最小非负整数，叫作 <code>mex</code>。例如 mex({0, 1, 3}) = 2。空集的 mex 是 0。每个局面最多有四种走法，所以答案一定落在 0 到 4 之间。</p>
+<p>为什么能用 <code>g[n] != 0</code> 判断先手必胜？因为 mex 大于 0 恰好说明后继里出现了 0。按 n 从小到大归纳，正好就是上面的胜负递推。</p>
+<details open><summary>C++17　两套独立的递推，时间和空间均为 O(T)</summary><pre id="dpCode">#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+void build(int c, int T) {
+    vector&lt;int&gt; g(T + 1), win(T + 1);
+    for (int n = 0; n &lt;= T; ++n) {
+        array&lt;bool, 5&gt; seen{};
+        for (int s : {4, 6, 10, c}) {
+            if (s &gt; n) continue;
+            win[n] |= !win[n - s];
+            seen[g[n - s]] = true;
+        }
+        while (seen[g[n]]) ++g[n];
+        assert(win[n] == (g[n] != 0));
+    }
+}</pre></details>
+</article></section>
+
+<section class="chap" id="cycle"><aside><div class="n">02</div><strong>确定性状态转移</strong><p>区分两个量。周期 p 是循环节的长度。前周期 ℓ 是第一次可以永久循环的下标。</p></aside>
+<article><h2>连着重复两次，能提交了吗？</h2>
+<p>对序列 a，如果存在正整数 p，使得所有 n ≥ t 都有 <code>a[n] = a[n+p]</code>，就说它从 t 开始以 p 为周期。我们要找最早可行的 t，记作前周期 ℓ，以及最小可行的正整数 p，记作最短周期。两者都要在所有可行组合里取最小值。</p>
+<p>看见一段 <code>0101</code>，后面仍然可能接一个 1。要断言之后永远重复，得找到足够决定未来的状态。这里最大的取法是 c，计算下一项只会读取最近 c 项，所以<strong>最近 c 项组成的窗口就是一个状态</strong>。</p>
+<p>窗口右移一步时，删掉最左一项，按相同规则算出新的一项。两个完全相同的窗口会走向同一个后继。一旦第二次遇见某个窗口，后面就可以无限复制。这和在一张每个点只有一条出边的图上找环一样。</p>
+<div class="note"><strong>下标从哪里算？</strong> 数组从 0 开始，窗口也按左端点编号。如果第一次重复的是起点 71 和 85 的窗口，那么前周期是 71，周期是 14。这里的 71 统计了 0 到 70 这 71 个不同的初始堆大小，和一局走了多少步无关。</div>
+<h3>动手排除比 14 更短的周期</h3>
+<p>仍用 c = 15。下面取循环内连续 14 项，再把它循环左移 q 项。若 q 也是周期，每一列都得相同。试试 7 和 14，再把 q 从 1 拖到 13。</p>
+<div class="panel"><div class="between"><div class="picks"><button id="binary" aria-pressed="true">胜负 01</button><button id="sg" aria-pressed="false">SG 值</button></div><div class="picks"><button data-q="1">移 1</button><button data-q="7">移 7</button><button data-q="14">移 14</button></div></div>
+<div id="contrast"></div>
+<div class="tools"><output id="qOut" for="q"></output><input id="q" aria-label="候选周期" type="range" min="1" max="14" value="7"></div>
+<div id="qmsg" aria-live="polite"></div></div>
+<p>为什么只看这 14 列就能否定一个从更晚才生效的周期？因为每一处不相同都可以向后平移任意多个 14，迟早会与那个更晚的起点冲突。</p>
+<h3>胜负怎么比 SG 提前了八项？</h3>
+<p>将下标 n 与 n + 14 配对。先看最后一次<strong>胜负不同</strong>，再看最后一次<strong>整数不同</strong>。点开两行之间的值，就能看到非零数变成另一个非零数的情形。</p>
+<div class="panel"><div class="between"><b>c = 15 的最后两处失配</b><button id="gapToggle" aria-expanded="false">展开中间 7 项</button></div>
+<div class="scroll" style="margin-top:12px"><table><thead><tr><th>n</th><th>g[n] → g[n+14]</th><th>胜负</th><th>含义</th></tr></thead><tbody id="gapTable"></tbody></table></div>
+<p class="small" style="margin-top:12px">n = 70 时，1 变 0，胜变负。n = 78 时，3 变 2，仍然是胜。于是胜负从 71 起循环，SG 从 79 起循环。</p></div>
+<details><summary>如果换个更长的周期，能更早开始吗？</summary><div class="inside">假设某个正周期 q 从 70 或更早就对胜负有效。那就把失配的第 70、84 项一起向后平移 q。按 q 周期，平移后的两个值仍然不同。但新位置都已进入从 71 开始的 14 周期区间，两者相隔 14，理应相同。矛盾。把 70 换成 78，同样排除了 SG 的所有更早起点。</div></details>
+</article></section>
+
+<section class="chap" id="blocks"><aside><div class="n">03</div><strong>定理 1　分块归纳</strong><p>固定三种取法，只改第四种。先找一个足以推翻线性上界的无限子集。</p></aside>
+<article><h2>平方项来自行宽乘行数</h2>
+<p>现在令 <code>c = 14k + 1</code>，k 为任意正整数。把 SG 数组每 <strong>L = c + 4 = 14k + 5</strong> 项换一行。每行恰好有 k 个 14 项的整块，再加 5 项。这个宽度是刻意选的。</p>
+<div class="formula">n − c = n − L + 4</div>
+<p>在表里查 <code>g[n-c]</code>，等价于往上一行，再往右看 4 格。行末的最后 4 格会绕到本行开头。另三种取法至多往回看 10 格。这样，检查一个完整块只需跟踪短距离历史和一段来自上一行的输入。</p>
+<div class="panel"><div class="between"><strong>逐行看 B、C 怎么移动</strong><div class="picks"><button id="rowPrev">上一行</button><button class="primary" id="rowNext">下一行</button><button id="rowReset">重看</button></div></div>
+<div class="tools" style="margin-top:12px"><output id="rkOut" for="rk"></output><input type="range" id="rk" aria-label="移动块参数 k" min="3" max="12" value="6"></div>
+<div class="scroll"><div id="sweep"></div></div><p class="small" id="rowDesc" aria-live="polite"></p>
+<div class="formula" id="rowEq"></div>
+</div>
+<p>在中间那些行，第 i 行的前 k 个块是 <code>D^(i−2) B C A^(k−i)</code>。这里幂表示重复次数。每向下一行，左侧多一个 D，右侧少一个 A。等 B、C 移到右端，C 变成边界块 F，随后几行进入固定循环。</p>
+<p>写 <code>M = (k+3)L</code>。边界附近逐项复核得到，胜负从 M − 5 起重复，SG 从 M + 3 起重复。和第 2 节一样，前一位恰好失配。因此两个最早起点相差 8。</p>
+<div class="formula">ℓ(w) = (k + 3)(14k + 5) − 5 = 14k² + 47k + 10<br>ℓ(g) = ℓ(w) + 8　　p(w) = p(g) = 14</div>
+<p>于是 ℓ(w) / c 随 k 无界增长。即使循环节永远只有 14 项，也不能用某个固定常数乘 c，来限制循环前要等多长。这正是论文主要回答的问题。</p>
+<details><summary>看出规律以后，怎么证明任意大的 k 也成立？</summary><div class="inside"><p>把最近十个 SG 值记作 h，把最近 c 个记作 f。还没走到的负下标用 5 填充，四个选项的 mex 最多是 4，填充不会影响答案。每次取 h 的第 6、4、0 项和 f 的队首做 mex，再把结果送入两个队列。</p>
+<p>例如，某个中间行的 B 块以 <code>1213202031</code> 为 h，长距离输入为 <code>13112222330000</code>。第一项对 2、2、1、1 求 mex，得到 0。连续做 14 次得到 <code>01021313202231</code>，恰好是 B。</p>
+<p>若一段输入执行后 h 恢复原样，就能归纳重复任意次。还要证明把输出拼到旧队尾，正好等于已读取的输入拼上新队列。Lean 对这两个条件分别检查，再拼起整行、对行数归纳，并单独处理小参数和收尾。首页的矩阵只展示一次运行，任意大的 k 由这套归纳覆盖。</p></div></details>
+</article></section>
+<section class="chap" id="classes"><aside><div class="n">04</div><strong>定理 3　完整分类</strong><p>把定理 1 放回模 14 的表格。它占其中一个余数类，另外 13 类有自己的规律。</p></aside>
+<article><h2>第四种取法加一，结果会怎样？</h2>
+<p>试着依次选 <strong>15、16、17</strong>。只改一颗，胜负起点从 71 跳到 0，再变成 22。定理 1 的公式只能代入第一种情况。定理 3 则给出了所有整数 c &gt; 10 的答案。</p>
+<div class="panel">
+<div class="between"><div class="unit"><label for="c"><strong>第四种取法 c</strong></label><input id="c" type="number" min="11" max="350" step="1" value="15"></div><div class="picks"><button data-c="15">15</button><button data-c="16">16</button><button data-c="17">17</button><button data-c="115">115</button></div></div>
+<p class="small" id="decomp" style="margin-top:12px"></p><div id="rButtons" aria-label="切换余数"></div>
+<div id="numbers"><div><small>胜负起点 ℓ(w)</small><b id="nw"></b></div><div><small>SG 起点 ℓ(g)</small><b id="ng"></b></div><div><small>共同周期 p</small><b id="np"></b></div></div>
+<div id="match" role="status"></div>
+<div class="scroll" style="margin-top:18px"><table id="theTable"><thead><tr><th>r = c % 14</th><th>ℓ(w)</th><th>ℓ(g)</th><th>最短周期 p</th></tr></thead>
+<tbody><tr><td>0, 11, 12, 13</td><td>0</td><td>0</td><td>c + 4</td></tr><tr><td>1</td><td>d</td><td>d + 8</td><td>14</td></tr><tr><td>2</td><td>0</td><td>c + 10</td><td>c + 18</td></tr><tr><td>3</td><td>c + 5</td><td>c + 9</td><td>7</td></tr><tr><td>4 … 10</td><td>0</td><td>0</td><td>14</td></tr></tbody></table></div>
+<p class="small" style="margin-top:12px">k = ⌊c/14⌋，d = 14k² + 47k + 10。交互复算范围是 11 到 350，便于手机运行。定理中的 c 没有上限。</p></div>
+<details><summary>网页怎么避免拿公式验证公式？</summary><div class="inside"><p>在这节里，程序先从空堆按两套递推分别生成 01 串和 SG 串。每个窗口用一个大整数无损存储，每项分别占 1 位和 3 位。用 Map 记录左端点，第一次遇到相同窗口时，旧下标就是最早起点，下标差就是最短周期。整个过程不用预设周期是 14。</p><p>理由是窗口能唯一确定下一窗口。进入环以前，任何窗口都不会重复。序列若能更早循环，其窗口也会更早重复。周期若能更短，环上的窗口也会更早相遇。两者都与第一次重复矛盾。程序最后才把两次找环的答案和公式比较。</p></div></details>
+<details><summary>其余 13 类怎样证明？以 c = 16 为例</summary><div class="inside">
+<p>先猜 SG 串能写成前缀 U，后面接无限多个 V。以余数 2 为例，令 A = <code>00001111222233</code>，X = <code>11222233000011</code>，有</p>
+<pre>U = A^k + 004411330044
+V = X^k + 11223333002211440033</pre>
+<p>这里的 + 表示拼接。取 c = 16 时 k = 1，U 长 26，V 长 34。用 mex 逐项检查 U、V 和下一串开头的 16 个字符。两个长度为 16 的窗口相同，就保证后面始终按 V 重复。</p>
+<p>还得排除更短的周期。把 V 中所有非零数换成 1，首尾接成环。如下方高亮所示，短串 <code>01111110</code> 只出现一次。任何小于 34 的正周期都会把它搬到环上另一个位置，和唯一性矛盾。</p>
+<div class="scroll"><pre>11111111000011111111110<mark>01111110</mark>011</pre></div>
+<p>一般的 k 再增大，增加的是重复块 X。X 的交界处产生不了这个短串。证明只需要检查 X 接 X，以及最后一段接回第一个 X。这是 <code>Windows.lean</code> 里唯一标记证明的思路。其他余数类各有自己的周期串和标记。</p>
+</div></details>
+<h3>如果这是道多询问的竞赛题</h3>
+<p>设有 Q 次询问，每次给出 11 ≤ c ≤ 10⁹，输出胜负起点、SG 起点和共同最短周期。全表证明后，每次询问只需整除、取模和分类，时间 O(1)，额外空间 O(1)。总时间 O(Q)。</p>
+<details><summary>展开完整 C++17 程序与样例</summary><pre id="solveCode">#include &lt;iostream&gt;
+using namespace std;
+using i64 = long long;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int Q;
+    if (!(cin &gt;&gt; Q)) return 0;
+    while (Q--) {
+        i64 c;
+        cin &gt;&gt; c;
+        i64 k = c / 14, r = c % 14;
+        i64 w = 0, g = 0, p = 14;
+        if (r == 1) {
+            w = 14*k*k + 47*k + 10;
+            g = w + 8;
+        } else if (r == 2) {
+            g = c + 10;
+            p = c + 18;
+        } else if (r == 3) {
+            w = c + 5;
+            g = c + 9;
+            p = 7;
+        } else if (r == 0 || r &gt;= 11) {
+            p = c + 4;
+        }
+        cout &lt;&lt; w &lt;&lt; ' ' &lt;&lt; g &lt;&lt; ' ' &lt;&lt; p &lt;&lt; '\n';
+    }
+}</pre><div class="inside"><b>输入</b><pre>4
+15
+16
+17
+115</pre><p><b>输出</b></p><pre>71 79 14
+0 26 34
+22 26 7
+120 124 7</pre></div></details>
+</article></section>
+<section class="chap" id="average"><aside><div class="n">05</div><strong>推论 4　前缀和</strong><p>现在把 c 从 11 枚举到 N，平均每个游戏要等多少项才开始循环？</p></aside>
+<article><h2>14 类中有 12 类从头循环，平均为何仍是平方级？</h2>
+<p>把 c 按 <code>14k + 1 … 14k + 14</code> 分组，k ≥ 1。最前面的 11 到 14 单独处理，胜负起点全为 0。每个完整组只有两项贡献非零。</p>
+<div class="formula">(14k² + 47k + 10) + (14k + 8) = 14k² + 61k + 18</div>
+<p>记 S(N) 为所有胜负起点之和。前 x 个完整组求和后，有 <code>6S(14(x+1)) = 28x³ + 225x² + 305x</code>。用 x ≈ N/14 观察最高次项，总和约为 N³/588，除以 N − 10 个游戏，平均值的主项就是 N²/588。</p>
+<div class="panel" id="chartBox">
+<div class="between"><b>平均胜负起点</b><div class="legend"><span><i class="dot c2"></i>按分类表求和</span><span><i class="dot" style="background:#c9750e"></i>N²/588</span></div></div>
+<svg viewBox="0 0 624 228" id="chart" role="img" aria-label="平均起点和二次主项随上限变化的折线图"></svg>
+<div class="tools"><output id="NOut" for="N"></output><input type="range" min="14" max="2800" value="280" id="N" aria-label="求和上限 N"></div>
+<p id="avgNum" class="small" aria-live="polite"></p></div>
+<p>要严谨处理最后没凑满的那一组，用相邻两个完整组的总和夹住 S(N)。对每个整数 N ≥ 14，可以得到下面这个具体上界。</p>
+<div class="formula">| S(N) / (N − 10) − N² / 588 | ≤ 2N</div>
+<p>这就给出了论文中 O(N) 的常数 2 和起始阈值 14。另一个结论可直接读表得到，两条序列的最短周期都不超过 c + 18。</p>
+</article></section>
+<section class="chap" id="lean"><aside><div class="n">06</div><strong>从样例到全称命题</strong><p>浏览器复算适合调试直觉。无限参数需要归纳、数学证明和明确的定义。</p></aside>
+<article><h2>怎么知道 Lean 证的就是这道题？</h2>
+<p>先把题面译成最直接的定义。能从 n 到 m，当且仅当 n = m + s，其中 s 是允许拿走的数量，m 是非负整数。再证明这个胜负递推和 mex 递推各有唯一解。这样就不会因为自然数减法截断，或根本不存在符合条件的序列，而把错误题面证成真。</p>
+<div class="proof"><b>最小性的含义</b><div><code>Bridge.minima_iff</code> 双向证明了两种定义等价。更早的起点可以尝试任意正周期，更短的周期可以从任意位置开始。</div></div>
+<div class="proof"><b>定理 1</b><div><code>Bridge.paper</code> 对所有正整数 k，证明 c = 14k + 1 时的两个最早起点和两个最短周期。</div></div>
+<div class="proof"><b>定理 3</b><div><code>Delay.Table.paperTable</code> 对所有 c &gt; 10 和任意满足题面规则的两条序列，给出完整分类。其余 13 类也完成了 Lean 证明。</div></div>
+<div class="proof"><b>推论 4</b><div><code>Delay.Table.corollary4</code> 给出周期上界，并对取实际最早起点的任意函数证明平均值误差界。先乘以正数 588(N − 10)，所以无需对平均值做整数除法。</div></div>
+<div class="note"><strong>两个版本的区别。</strong> 初稿的 Lean 文件只覆盖主数列及其推论。第二稿补上全表和平均值，并独立核对了公式与题意。Lean 的块归纳证明和正文中的有限归约走了不同的路径。两者支持同一组结论。这里的形式化范围是定理 1、定理 3 和推论 4 的结论，未逐句翻译正文。</div>
+<p>想检验是否理解，可以想想，如果把 c 换成 16，为什么 SG 要等 26 项，胜负却从第 0 项就循环？</p>
+<details><summary>看答案</summary><div class="inside"><p>此时 SG 的最短周期为 34。检查下标 0 到 25，把每个 g[n] 与 g[n+34] 比较，虽然有些数不同，但两边是否为 0 都一致。比如 g[25] = 4、g[59] = 3，都是必胜。从 26 起整条 SG 序列已循环，所以胜负可以一直往前退到第 0 项。</p><p>对所有 c ≡ 2 (mod 14) 的证明同样比较前缀与周期尾部的零位置，见 <code>Classes.lean</code> 中的 <code>row2</code>。</p></div></details>
+</article></section>
+</main>
+<footer><div class="between"><span>取石游戏研究稿 II　·　2026 年 12 月 14 日　·　论文已由徐赫铖（Hecheng Xu）本人审阅通过<br>交互题解由 OpenAI Codex 编写，所有演示均在本地运行。独立 AI 核验不等同于人类同行评审。</span><a href="#home">回到开头 ↑</a></div></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const all = s => Array.from(document.querySelectorAll(s));
+const txt = (id,v) => $(id).textContent=v;
+const range = n => Array.from({length:n},(_,i)=>i);
+const label = x=>x?'胜':'负';
+function game(c,count){
+  const g=new Uint8Array(count),w=new Uint8Array(count),moves=[4,6,10,c];
+  for(let n=0;n<count;n++){
+    let mask=0;
+    for(let s of moves)if(n>=s){
+      mask|=1<<g[n-s];
+      if(!w[n-s])w[n]=1;
+    }
+    while(mask>>g[n]&1)g[n]++;
+    if(!!g[n]!==!!w[n])throw Error('胜负递推不一致');
+  }
+  return {g,w};
+}
+function findCycle(a,c,bits){
+  const seen=new Map(),k=BigInt(bits),mask=(1n<<(k*BigInt(c)))-1n;
+  let state=0n;
+  for(let i=0;i<a.length;i++){
+    state=((state<<k)|BigInt(a[i]))&mask;
+    if(i+1<c)continue;
+    const start=i+1-c;
+    if(seen.has(state)){const prev=seen.get(state);return [prev,start-prev]}
+    seen.set(state,start);
+  }
+  throw Error('窗口不足');
+}
+function byTable(c){
+  const r=c%14,k=Math.floor(c/14),d=14*k*k+47*k+10;
+  if(r===1)return [d,d+8,14,1];
+  if(r===2)return [0,c+10,c+18,2];
+  if(r===3)return [c+5,c+9,7,3];
+  return r>=4&&r<=10?[0,0,14,4]:[0,0,c+4,0];
+}
+const blockWords='00001111222233 01021313202231 04001311222233 01021213202031 03001411222233 04001311222033 01321243002011 31024213202031 01021313202031 21323203001011 21223203001011 20303101021213 20203101021213 10102121320203'.split(' ');
+const blocks = Object.fromEntries(blockWords.map((s,i)=>[s,'ABCDEFGHIJKPQT'[i]]));
+function incr(id,step,fn){$(id).stepUp(step);fn()}
+function hero(){
+  const k=+$('k').value,c=14*k+1,L=c+4;
+  const {w,g}=game(c,(k+5)*L);
+  const [d,p]=findCycle(w,c,1),[z,q]=findCycle(g,c,3);
+  if(d!==byTable(c)[0]||z!==d+8||q!==p||p!==14) throw Error('主数列复核失败');
+  Object.entries({heroD:d,heroC:c,hc:c,hw:d,hg:z,hp:p,kLabel:'k = '+k,dimensions:(k+5)+' 行 × '+L+' 项'}).forEach(([a,b])=>txt(a,b));
+  $('km').disabled=k===1;$('kp').disabled=k===24;
+  const grid=$('matrix');
+  grid.style.gridTemplateColumns='20px repeat('+k+',minmax(24px,1fr)) 52px';
+  let html='';
+  for(let i=0;i<k+5;i++){
+    html+='<span>'+i+'</span>';
+    for(let j=0;j<k;j++){
+      const a=i*L+j*14,s=g.slice(a,a+14).join(''),letter=blocks[s]||'∗';
+      html+='<button class="block'+letter+'" data-start="'+a+'" title="第 '+i+' 行 · 第 '+j+' 块　'+s+'" aria-label="起点 '+a+' 的块 '+letter+'">'+letter+'</button>';
+    }
+    html+='<span class="trailer">'+g.slice(i*L+14*k,(i+1)*L).join('')+'</span>';
+  }
+  grid.innerHTML=html;
+  function inspect(btn){
+    grid.querySelector('.selected')?.classList.remove('selected');btn.classList.add('selected');
+    const a=+btn.dataset.start,b=btn.textContent==='∗'?'特例':btn.textContent;
+    $('sampleBlock').innerHTML='<span>'+b+' · n = '+a+'…'+(a+13)+'</span><b>'+g.slice(a,a+14).join('')+'</b>';
+  }
+  grid.onclick=e=>{const b=e.target.closest('button');if(b)inspect(b)};
+  inspect(grid.querySelector('.blockB')||grid.querySelector('button'));
+  $('matrixWrap').scrollTo(0,0);
+}
+$('k').oninput=hero;$('km').onclick=()=>incr('k',-1,hero);$('kp').onclick=()=>incr('k',1,hero);
+const demo=game(15,180);
+function dp(){
+  const {g,w}=demo,n=+$('heap').value;
+  const moves=[4,6,10,15],legal=moves.filter(s=>n>=s),good=legal.filter(s=>!w[n-s]);
+  txt('heapLabel','n = '+n+'　先手必'+label(w[n]));
+  $('prev').disabled=n===0;$('next').disabled=n===100;
+  $('dpgrid').innerHTML=moves.map(s=>{
+    const i=n-s;
+    return '<button '+(i<0?'disabled':'data-jump="'+i+'"')+' class="'+(good.includes(s)?'good':'')+'">拿 '+s+' 颗<b>'+(i<0?'—':'剩 '+i)+'</b><small>'+(i<0?'石子不足':'对手必'+label(w[i])+' · SG '+g[i])+'</small></button>';
+  }).join('');
+  txt('dpwhy',!legal.length?'没有合法走法，当前玩家输。':good.length?'拿走 '+good.join(' 或 ')+' 颗，可以把对手送进必败局面。这一步就能保证获胜。':'无论拿哪一种数量，对手都有必胜策略。当前局面必败。');
+  const opts=Array.from(new Set(legal.map(s=>g[n-s]))).sort();
+  $('mex').innerHTML='<span class="mono">mex</span>'+range(5).map(i=>'<b class="'+(opts.includes(i)?'has':i===g[n]?'pick':'')+'">'+i+'</b>').join('')+'<strong>→　g['+n+'] = '+g[n]+'</strong>';
+  txt('explain','合法后继的 SG 集合为 '+(opts.length?'{'+opts.join(', ')+'}':'∅')+'。划掉已经出现的数，剩下最小的是 '+g[n]+'。');
+}
+$('dpgrid').onclick=e=>{const b=e.target.closest('[data-jump]');if(b){$('heap').value=b.dataset.jump;dp()}};
+$('heap').oninput=dp;$('prev').onclick=()=>incr('heap',-1,dp);$('next').onclick=()=>incr('heap',1,dp);
+$('reset').onclick=()=>{$('heap').value=15;dp()};
+let mode='w';
+function contrast(){
+  const q=+$('q').value,s=mode==='w'?71:79,a=demo[mode],m=range(14).map(i=>a[s+i]!==a[s+i+q]);
+  const draw=(j)=>range(14).map(i=>'<b class="'+(m[i]?'diff':'')+'">'+a[s+i+j]+'</b>').join('');
+  txt('qOut','q = '+q);$('contrast').innerHTML='<span>原串</span>'+draw(0)+'<span>平移</span>'+draw(q);
+  let i=m.indexOf(true);
+  txt('qmsg',i<0?'14 列全部相同。结合两个长度为 15 的相同窗口，可知这个周期会永久延续。':
+    '有 '+m.filter(Boolean).length+' 列不匹配。例如 n = '+(s+i)+' 与 '+(s+i+q)+' 处分别是 '+a[s+i]+' 和 '+a[s+i+q]+'，所以 '+q+' 不是周期。');
+  $('binary').setAttribute('aria-pressed',mode==='w');$('sg').setAttribute('aria-pressed',mode==='g');
+  all('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===q));
+}
+$('q').oninput=contrast;$('binary').onclick=()=>{mode='w';contrast()};$('sg').onclick=()=>{mode='g';contrast()};
+all('[data-q]').forEach(b=>b.onclick=()=>{$('q').value=b.dataset.q;contrast()});
+function gap(expand=false){
+  const {w,g}=demo;
+  $('gapToggle').setAttribute('aria-expanded',expand);
+  txt('gapToggle',expand?'收起中间 7 项':'展开中间 7 项');
+  $('gapTable').innerHTML=(expand?range(10).map(i=>i+70):[70,78,79]).map(i=>{
+    const msg=i===70?'胜负最后失配':i===78?'SG 最后失配':i===79?'SG 起点':i===71?'胜负起点':g[i]===g[i+14]?'两者相同':'胜负相同';
+    return '<tr class="'+([70,78].includes(i)?'hot':'')+'"><td>'+i+'</td><td>'+g[i]+' → '+g[i+14]+'</td><td>'+label(w[i])+' → '+label(w[i+14])+'</td><td>'+msg+'</td></tr>';
+  }).join('');
+}
+$('gapToggle').onclick=()=>gap($('gapToggle').getAttribute('aria-expanded')!=='true');
+let row=3;
+function sweep(){
+  const k=+$('rk').value,L=k*14+5;
+  row=Math.min(k,Math.max(2,row));
+  txt('rkOut','k = '+k);$('rowPrev').disabled=row===2;$('rowNext').disabled=row===k;
+  const {g}=game(L-4,(k+1)*L);
+  let h='';
+  for(let i=2;i<=k;i++){
+    h+='<span style="font:14px var(--mono)">i='+i+'</span>';
+    for(let j=0;j<k;j++){
+      const a=i*L+j*14,b=blocks[g.slice(a,a+14).join('')],hot='BCF'.includes(b);
+      h+='<b style="background:'+(hot?'#ffbd54':b==='A'?'#deebff':'#2859bb')+';color:'+(b==='D'?'white':'#17334d')+';opacity:'+(i===row?'1':i<row?'.60':'.25')+';border-radius:5px">'+b+'</b>';
+    }
+  }
+  $('sweep').style.cssText='margin:18px 0;display:grid;gap:5px;min-width:'+(k*30+45)+'px;grid-template-columns:43px repeat('+k+',1fr);align-items:center;text-align:center;font:16px/2 var(--mono)';
+  $('sweep').innerHTML=h;
+  txt('rowDesc','第 '+row+' 行有 '+(row-2)+' 个 D。'+(row===k?'B 到达倒数第二列，最后一列变成 F。':'B、C 位于第 '+(row-2)+'、'+(row-1)+' 列，右侧还有 '+(k-row)+' 个 A。')+'行列都从 0 开始编号。');
+  txt('rowEq','L = '+L+'，M = '+(k+3)+' × '+L+' = '+(k+3)*L+'，ℓ(w) = '+((k+3)*L-5));
+}
+$('rk').oninput=sweep;$('rowPrev').onclick=()=>{row--;sweep()};$('rowNext').onclick=()=>{row++;sweep()};$('rowReset').onclick=()=>{row=2;sweep()};
+
+$('rButtons').innerHTML=range(14).map(i=>'<button data-r="'+i+'" aria-label="余数 '+i+'">'+i+'</button>').join('');
+function lookup(){
+  const c=$('c').valueAsNumber;
+  if(!Number.isInteger(c)||c<11||c>350){
+    txt('match','请输入 11 到 350 之间的整数。');
+    ['nw','ng','np','decomp'].forEach(id=>txt(id,'—'));
+    all('[data-r]').forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed',false)});
+    all('#theTable tbody tr').forEach(b=>b.classList.remove('selectedRow'));
+    all('[data-c]').forEach(b=>b.setAttribute('aria-pressed',false));return;
+  }
+  const k=Math.floor(c/14);
+  txt('decomp',c+' = 14 × '+k+' + '+c%14+'。点余数切换同组的 c。');
+  all('[data-r]').forEach(b=>{
+    const target=14*k+Number(b.dataset.r);
+    b.disabled=target<11||target>350;b.setAttribute('aria-pressed',target===c);
+    b.onclick=()=>{$('c').value=target;lookup()};
+  });
+  all('[data-c]').forEach(b=>b.setAttribute('aria-pressed',c===Number(b.dataset.c)));
+  const {g,w}=game(c,11000),[d,p]=findCycle(w,c,1),[t,q]=findCycle(g,c,3);
+  const [a,b,h,i]=byTable(c);
+  txt('nw',d);txt('ng',t);txt('np',p);
+  if(d!==a||t!==b||p!==h||q!==h)throw Error('分类不一致 c='+c);
+  txt('match','复算一致。胜负窗口在 '+d+' 和 '+(d+p)+' 首次重复，SG 窗口在 '+t+' 和 '+(t+q)+' 首次重复。两个间距都是 '+p+'。');
+  all('#theTable tbody tr').forEach((tr,j)=>tr.classList.toggle('selectedRow',i===j));
+}
+all('[data-c]').forEach(b=>b.onclick=()=>{$('c').value=b.dataset.c;lookup()});$('c').oninput=lookup;
+const sums=[0];
+for(let i=1;i<=2800;i++)sums.push(sums[i-1]+(i>10?byTable(i)[0]:0));
+function chart(){
+  const N=+$('N').value,mean=i=>sums[i]/(i-10),main=i=>i*i/588;
+  const end=Math.max(N,42),a=mean(N),b=main(N),Y=1.06*Math.max(1,...range(end-10).map(i=>mean(i+11)),main(end));
+  let x=i=>64+526*(i-11)/(end-11), y=v=>187-160*v/Y;
+  const line=(f,color,style)=>'<polyline fill="none" stroke="'+color+'" stroke-width="2.5" '+style+' points="'+range(end-10).map(j=>x(j+11).toFixed(2)+','+y(f(j+11)).toFixed(2)).join(' ')+'"/>';
+  const tag=(i,j,v,anchor)=>'<text x="'+i+'" y="'+j+'" text-anchor="'+anchor+'">'+v+'</text>';
+  let svg='';
+  for(const k of [0,.25,.5,.75,1]){
+    const yy=y(k*Y);
+    svg+='<path d="M64 '+yy+' H590" stroke="#dce3e8"/>'+tag(55,yy+4,(k*Y).toFixed(Y<10?1:0),'end');
+    const t=Math.round(11+(end-11)*k);
+    svg+=tag(x(t),210,t,'middle');
+  }
+  svg+=line(mean,'#2458c0','')+line(main,'#c9750e','stroke-dasharray="6 4"')+'<path d="M'+x(N)+' 20V187" stroke="#536779" stroke-dasharray="2 3"/>';
+  svg+='<circle cx="'+x(N)+'" cy="'+y(a)+'" r="4.5" fill="#2458c0"/><circle cx="'+x(N)+'" cy="'+y(b)+'" r="3.6" fill="#c9750e"/>';
+  $('chart').innerHTML=svg+tag(612,210,'N','middle');
+  txt('NOut','N = '+N);txt('avgNum','S(N) = '+sums[N]+'，共 '+(N-10)+' 个游戏。平均值 '+a.toFixed(2)+'，主项 '+b.toFixed(2)+'，相差 '+Math.abs(a-b).toFixed(2)+'，不超过 2N = '+(2*N)+'。');
+}
+$('N').oninput=chart;
+const links=all('.links a');
+function active(){
+  let hash='';
+  for(const el of all('.chap'))if(el.getBoundingClientRect().top<140)hash='#'+el.id;
+  for(const a of links)a.classList.toggle('live',a.hash===hash);
+}
+addEventListener('scroll',active,{passive:true});
+hero();dp();contrast();gap();sweep();lookup();chart();active();
+</script>
+</body></html>

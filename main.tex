@@ -1,0 +1,418 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.08in,top=1.02in,bottom=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{174962}
+\hypersetup{linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdfauthor={Hecheng Xu},
+ pdftitle={Quadratic outcome preperiods with a fixed 14-cycle in subtraction games}}
+\newcommand{\word}[1]{\texttt{#1}}
+\newcommand{\mex}{\operatorname{mex}}
+\newcommand{\sg}{g_c}
+\newcommand{\wl}{w_c}
+\newcommand{\pG}{p(g_c)}
+\newcommand{\pW}{p(w_c)}
+\newcommand{\qG}{\ell(g_c)}
+\newcommand{\qW}{\ell(w_c)}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\pagestyle{myheadings}
+\markright{\small\textsc{Quadratic outcome preperiods in subtraction games}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Quadratic outcome preperiods with a fixed\\[4pt]
+14-cycle in subtraction games\par}
+\vspace{10pt}
+{\large Hecheng Xu\par}
+\vspace{4pt}
+{\small Department of Computer Science, Faculty of Science and Technology\\
+Beijing Normal-Hong Kong Baptist University, Zhuhai, China\par}
+\vspace{2pt}
+{\small\href{mailto:nemoarce2007@gmail.com}{\texttt{nemoarce2007@gmail.com}}\par}
+\end{center}
+\vspace{3pt}
+\begin{abstract}
+How long can the win/loss sequence of a subtraction game take to become
+periodic if only one move varies? For moves $4,6,10,c$ with $c=14k+1$ and
+$k\ge1$, the least outcome preperiod is $14k^2+47k+10$. The Sprague--Grundy
+sequence becomes periodic exactly eight heaps later. Both least eventual
+periods are 14. This disproves the linear preperiod bound suggested by
+Zhang's outcome question even under a constant-period restriction. We give
+a word construction and a Lean-verified classification of both invariants
+for all $c>10$, including a bound on the mean preperiod.
+\end{abstract}
+\noindent{\small\textit{2020 Mathematics Subject Classification.} Primary 91A46.}
+
+\section{The question and the result}
+In normal play, a player removes one allowed amount from a heap. A player
+unable to move loses. For $S_c=\{4,6,10,c\}$, $c>10$, define
+\[
+  \sg(n)=\mex\{\sg(n-s):s\in S_c,\ s\le n\},
+  \qquad \wl(n)={\bf1}_{\sg(n)\ne0}\qquad(n\ge0).
+\]
+Here $\mex$ denotes the least missing nonnegative integer. The last $c$
+values determine the next one once all moves are legal. Each value is at
+most four, so both sequences are eventually periodic. Write $p(u)$ for the
+smallest positive eventual period of $u$ and $\ell(u)$ for the earliest
+index from which \emph{some} positive period works.
+
+Zhang \cite[Conjectures 1.2 and 1.3, Remark 2]{zhang} asked about linear
+growth and eventual affine formulas on residue classes when one move is
+added to a fixed set. Zhao, Zhang and Shi \cite[Theorem 1]{zhao} disproved
+the general conjectures. Their two examples have outcome preperiods $c-1$
+and zero, even though their Grundy preperiods are quadratic. Pan
+\cite[Theorem 1]{pan} gave infinitely many fixed bases with quadratic
+periods and zero preperiods along suitable progressions. These results
+leave a distinct question about the outcome preperiod alone.
+
+\begin{theorem}\label{thm:main}
+For $k\ge1$ put $c=14k+1$ and $d=14k^2+47k+10$. Then
+\[
+ \boxed{\quad \qW=d,\qquad \qG=d+8,\qquad \pW=\pG=14.\quad}
+\]
+\end{theorem}
+\noindent
+In particular $14d=c^2+45c+94$. Thus $\qW/c$ is unbounded even on
+games of least period 14. Any finite collection of affine formulas on
+residue classes would give a linear upper bound, so this possibility is
+also excluded for the outcome preperiod.
+
+\newpage
+\section{A pair of blocks moves across the row}
+Let $L=c+4=14k+5$ and $M=(k+3)L=d+5$. Divide the sequence into
+rows of length $L$. Each row has $k$ blocks of 14 digits and a trailer of
+five digits. A move of size $c$ reaches four places further right in the
+preceding row, wrapping into the beginning of the current row. This
+alignment allows two adjacent blocks to move one column per row.
+
+Concatenation is implicit and powers denote repetition. The following
+words have length 14.
+\begin{center}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular}{@{}cl@{\hspace{2.5em}}cl@{\hspace{2.5em}}cl@{}}
+\toprule
+$A$&\word{00001111222233}&$B$&\word{01021313202231}&$C$&\word{04001311222233}\\
+$D$&\word{01021213202031}&$E$&\word{03001411222233}&$F$&\word{04001311222033}\\
+$G$&\word{01321243002011}&$H$&\word{31024213202031}&$I$&\word{01021313202031}\\
+$J$&\word{21323203001011}&$K$&\word{21223203001011}&$P$&\word{20303101021213}\\
+$Q$&\word{20203101021213}&$T$&\word{10102121320203}&$R$&\word{03101021213202}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $k\ge3$ the proposed rows, indexed from zero, are
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & Blocks & Trailer\\
+\midrule
+$0$ & $A^k$ & \word{03441}\\
+$1$ & $E A^{k-1}$ & \word{03041}\\
+$2\le i<k$ & $D^{i-2} B C A^{k-i}$ & \word{03041}\\
+$k$ & $D^{k-2} B F$ & \word{01021}\\
+$k+1$ & $G H D^{k-3} I$ & \word{01021}\\
+$k+2$ & $J K^{k-1}$ & \word{21223}\\
+$k+3$ & $P Q^{k-1}$ & \word{20203}\\
+$k+4$ & $T^k$ & \word{10102}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $k=2$ replace row $k+1$ by $G\,\word{31024313202031}\,\word{01021}$.
+For $k=1$ replace rows 1 and 2 respectively by
+\[
+  \word{03001411222033}\,\word{01021},\qquad
+  \word{01321343002011}\,\word{31024}.
+\]
+In this case the replacement for row 1 takes precedence over both entries
+labelled 1 and $k$. Empty ranges contribute no rows.
+
+For example, with $k=6$ the blocks in rows 2 through 6 are
+\[
+ \begin{array}{cccccc}
+ B&C&A&A&A&A\\
+ D&B&C&A&A&A\\
+ D&D&B&C&A&A\\
+ D&D&D&B&C&A\\
+ D&D&D&D&B&F
+ \end{array}
+\]
+The number of rows and their width both grow linearly in $k$. After the
+pair reaches the last column, the final rows produce the short cycle.
+In fact the last two displayed rows, read from offset 3 of row $k+3$,
+are a prefix of $R^\infty$, as is seen by rotating $Q$ by three digits.
+
+\newpage
+\section{Verification and minimality}
+\begin{lemma}\label{lem:rows}
+The proposed rows agree with the mex recurrence at every site. Starting
+at $M+3$, the Grundy sequence is $R^\infty$.
+\end{lemma}
+\begin{proof}
+Here is a finite reduction of the row check. It also gives an alternative
+to the list identities used in the formal proof. Use coordinates $(i,j,z)$
+with $i$ the row, $0\le j\le k$ the column and $z$ the offset inside a
+block or the trailer at $j=k$. Consider a site and the four entries queried
+by its recurrence, omitting negative positions.
+
+A short move stays in its column or reaches the preceding one. At the
+left edge it reads the preceding trailer or the last full block of the
+preceding row. The long move reads offset $14j+z+4$ relative to the
+preceding row. In the last four sites it instead reads the first four
+digits of the current row. This also describes row zero if the preceding
+row is regarded as missing. All offsets inside the selected blocks are
+independent of $k$.
+
+For $k\ge3$, the labels needed in the table therefore depend only on
+comparisons between the markers $0,i,j,k$ with small integer offsets.
+More explicitly, the row tested is $i$ or $i-1$, and the queried column
+is one of $j,j-1,j+1,0,k-1,k$. Row tests compare with $0,1,2,k,\ldots,k+4$.
+For a tested row $a$, the block tests compare its column with
+$0,1,k-1,k,a-2,a-1$. Consequently the signs of all marker differences
+shifted by integers of absolute value at most five suffice.
+
+Sort the four markers, keep ties, and replace each consecutive gap $b$
+by $\min(b,6)$. Starting again at zero gives new coordinates and a new
+$k'\le18$. Differences of size at most five are preserved, and larger
+differences retain their sign and have magnitude at least six. Thus
+$k'\ge3$, all row and block tests give the same answers, and a failed
+mex check would persist. The exceptional cases $k=1,2$ are tested directly.
+
+For example, consider block $B$ in row $3\le i<k$. Its left neighbor is
+$D$, and the preceding row has $C A$ beginning at column $i-2$.
+The ten short-move history digits and the next fourteen long-move inputs
+are therefore
+\[
+ \word{1213202031}\qquad\text{and}\qquad
+ \word{13112222330000}.
+\]
+They produce $B=\word{01021313202231}$. In particular, the first mex
+uses $2,2,1,1$ and returns zero. The gap reduction preserves both
+input words, even for a block far from either end of the row.
+
+The following finite loop checks 42,801 sites with zero failures. It uses
+the two tables above and their stated exceptions. Here letters are read as
+integers.
+\begin{center}
+\begin{minipage}{.88\linewidth}
+\small\begin{verbatim}
+for k in range(1, 19):
+    c = 14*k + 1
+    a = list(map(int, ''.join(rows(k))))
+    for n, value in enumerate(a):
+        opts = {a[n-s] for s in (4,6,10,c) if s <= n}
+        assert value == min(set(range(5)) - opts)
+\end{verbatim}
+\end{minipage}
+\end{center}
+The last two rows give $2L-3\ge c+14$ consecutive digits of $R^\infty$.
+Two equal length-$c$ windows separated by 14 force the continuation
+by determinism of the recurrence.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The cycle $R$ has zeros at offsets $0,3,5,12$. Its binary projection
+has least period 14. Indeed a proper period would yield a period among
+$1,2,7$ by taking the gcd with 14 on the circle, and the entry at each of
+these three offsets is nonzero. This also forces the least Grundy period
+to be 14.
+
+The boundary data, split at $M$ and $M+3$, are
+\[
+ \underbrace{\word{0101121223}}_{M-10\ \text{through}\ M-1}
+ \ \big|\ \word{203}\ \big|\
+ \underbrace{\word{03101021213202}}_{R}.
+\]
+At $M+2$ the value 3 differs from the value 2 fourteen places later.
+The outcome agrees across that shift for each of the eight positions
+$M-5,\ldots,M+2$, while at $M-6$ the values are 1 and 0.
+If a sequence has period $p$ from $b$ and a mismatch at $b-1$ across
+that shift, no positive period $q$ can start earlier. Otherwise both
+mismatching entries could be advanced by $q$, where they agree by
+$p$-periodicity. Hence the two earliest starts are $M+3$ and $M-5$.
+\end{proof}
+
+\section{Classification for the base \texorpdfstring{$\{4,6,10\}$}{\{4,6,10\}}}
+\begin{theorem}\label{thm:table}
+Let $c=14k+r>10$ with $0\le r<14$. The two least periods agree.
+The table gives their common value and the two least preperiods,
+where $d=14k^2+47k+10$.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+$r$ & $\pW=\pG$ & $\qW$ & $\qG$\\
+\midrule
+$0,11,12,13$ & $c+4$ & $0$ & $0$\\
+$1$ & $14$ & $d$ & $d+8$\\
+$2$ & $c+18$ & $0$ & $c+10$\\
+$3$ & $7$ & $c+5$ & $c+9$\\
+$4,\ldots,10$ & $14$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\noindent
+Write the remaining candidate Grundy words as $UV^\infty$. Set
+\[
+    X=\word{11222233000011},\qquad Y=\word{11223333002211440033},
+\]
+and let $Z_j$ be the first $j$ digits of \word{334}. The symbol
+$\varepsilon$ denotes the empty word.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$r$ & $U$ & $V$\\
+\midrule
+$0$ & $\varepsilon$ & $A^k\,\word{3344}$\\
+$2$ & $A^k\,\word{004411330044}$ & $X^kY$\\
+$3$ & $A^k\,\word{000411132024}$ & $\word{3102021}$\\
+$4,\ldots,10$ & $\varepsilon$ & $A$\\
+$11,12,13$ & $\varepsilon$ & $A^{k+1} Z_{r-10}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}
+For this base the period is at most $c+18$ for every $c>10$, while
+\[
+ \frac1{N-10}\sum_{c=11}^N \ell(w_c)=\frac{N^2}{588}+O(N)\qquad(N\to\infty).
+\]
+\end{corollary}
+\begin{proof}
+The quadratic contribution is $14\sum_{k=1}^{\lfloor(N-1)/14\rfloor} k^2$.
+All remaining terms contribute $O(N^2)$ before division.
+\end{proof}
+\newpage
+\begin{proof}[Proof of Theorem~\ref{thm:table}]
+It suffices to check the recurrence at $0\le n<t+c+p$, where
+$t=|U|$ and $p=|V|$. From $t+c$ onwards every argument is in the
+repeating part, so one full period covers every subsequent equation.
+
+Here is a uniform bound for this finite test. Put $b=14k$. For $k\ge8$
+write $n=ib+j$ with $0\le j<b$. Consider the five sites $n-s$ with
+$s=0,4,6,10,c$. To evaluate them we test legality, membership in the
+prefix, and location in the cycle. When $p$ is constant, the cycle index
+is obtained modulo 7 or 14. Otherwise $p=b+e$ with $0\le e\le20$.
+In this latter case $c<2p$, so only copies $0,1,2$ of $V$ can be used.
+Each variable-length word is a length-$b$ repetition followed by a
+fixed suffix, absorbing the extra $A$ into that suffix in the last row.
+
+All cuts on $n$ have the form $ab+B$ with $0\le B\le85$. Indeed the
+cuts include $s$, $s+t$, $s+t+hp$ for $0\le h\le3$, and the ends of
+length-$b$ repetitions. The constant part is at most $13+12+3\cdot20$.
+The test endpoint $t+c+p$ has the same form. Replace $b$ by 112 and
+keep $i$ fixed. Keep $j$ if $j<86$, and otherwise replace it by
+$86+((j-86)\bmod14)$. This preserves all cut comparisons and all
+residues modulo 14. An index in a fixed suffix keeps its exact offset,
+since both ends of that suffix have the same coefficient of $b$ and
+$j\le85$ there. Thus any failure at $k\ge8$ occurs also at $k=8$.
+For $0\le k\le8$, $c>10$, $r\ne1$, the loop of Lemma~\ref{lem:rows}
+with $a$ the first $t+c+p$ letters of $UV^\infty$ checks 12,492
+sites in 107 games with zero failures. The counts below separate
+the cases so that the bounds of the finite check can be reproduced.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+$r$ & $k$ & Games & Sites\\
+\midrule
+0 & $1$--$8$ & 8 & 1,040\\
+2 & $1$--$8$ & 8 & 1,784\\
+3 & $1$--$8$ & 8 & 1,184\\
+4 through 10 & $1$--$8$ & 56 & 4,704\\
+11 through 13 & $0$--$8$ & 27 & 3,780\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+It remains to verify the minima. For $4\le r\le10$, $A$ has a single
+cyclic zero run and hence is primitive even after projection. For $r=0,11,12,13$ the
+cyclic spacings of run starts have exactly one gap longer than 14.
+For $r=2$ the cyclic pattern has $k$ runs of four zeros followed by two
+runs of two zeros, so the transition from four to two is unique. These
+markers force the displayed periods in both projections. For $r=3$
+the nonconstant binary cycle has prime length seven.
+
+For $r=2$ the zero mask of $U$ equals that of $V$ with its first eight
+digits removed, so the outcome is periodic from zero. The final digits
+of $U$ and $V$ are 4 and 3, so the last comparison before the Grundy
+cycle fails. For $r=3$ those digits are 4 and 1, and the
+last four digits of $U$ agree in zero status with the last four of $V$,
+while the fifth from last differs. The mismatch argument above gives
+the claimed minima. Theorem~\ref{thm:main} supplies $r=1$.
+\end{proof}
+
+
+\newpage
+\section{Formal proof and reproducibility}
+The Lean 4.19.0 proofs cover both theorems and Corollary 4 for unbounded
+parameters. They use the standard library. The proofs of the recurrence
+use block induction independently of the finite reductions above.
+
+\paragraph{State invariant.}
+At heap $n$ store the preceding ten digits $h$ and the preceding $c$
+digits $f$ in chronological order. Use 5 for missing positions, since
+four options have mex at most four. The lemma \word{Delay.game\_rule}
+checks the mex condition. In \word{Bridge.lean}, legal moves are given
+by $n=m+s$. The win/loss and mex rules each have a unique solution,
+and \word{Bridge.minima\_iff} identifies the two minima with our definitions.
+
+\paragraph{Checking a row.}
+A scan reads a word $a$ of long-move inputs. Each letter and entries
+$6,4,0$ of $h$ determine an output by mex. The output enters $h$.
+If the scan emits $b$ with $fb=af'$, then $f'$ is the new queue
+(\word{State.advance}). A block restoring $h$ may repeat arbitrarily
+(\word{Pass.loop}). In \word{Main.lean}, \word{front} moves the pair
+across the row. In \word{Classes.lean}, the other thirteen cases
+use scans through a prefix, a period and a memory window. A binary
+marker occurring just once per cycle excludes every shorter period.
+
+\paragraph{From the table to the mean.}
+In \word{Mean.lean}, \word{Delay.Table.paperTable} gives the classification
+for arbitrary sequences satisfying the game rules. With
+$S(N)=\sum_{c=11}^{N}\ell(w_c)$, each complete block gives
+$6S(14(x+1))=28x^3+225x^2+305x$. Bounding $S(N)$ by the adjacent
+complete sums yields $|S(N)/(N-10)-N^2/588|\le 2N$ for $N\ge14$.
+The theorem \word{Delay.Table.corollary4} clears the positive denominator.
+
+\paragraph{Replay.}
+With Python 3.10 or later and Lean 4.19.0, run
+\word{python replay.py -{}-extra} in the directory containing the ancillary
+files. This regenerates both sets of scans, rebuilds seven modules,
+replays the proofs in a fresh kernel environment and checks both
+recurrences. The only axioms used are \word{propext},
+\word{Classical.choice} and \word{Quot.sound}.
+
+\paragraph{Contributions and use of AI.}
+Hecheng Xu initiated the project, set the research direction, and
+developed the architecture of the software harness used in this study.
+OpenAI Codex searched the literature, found the construction, derived
+the proofs, wrote the code, formalized the proofs in Lean, and drafted
+the manuscript. A separate Codex agent checked the formal statements
+against the manuscript and proved the equivalence of the definitions
+of minimality. Hecheng Xu personally reviewed and approved the manuscript.
+
+\begingroup\small
+\begin{thebibliography}{3}
+\bibitem{pan} Y. Pan, \emph{Quadratic periods after adjoining one move to a
+fixed subtraction game}, \href{https://arxiv.org/abs/2611.31336v2}{arXiv:2611.31336v2} (2026).
+\bibitem{zhang} S. Zhang, \emph{On the linearity of the periods of subtraction games},
+Theoretical Computer Science \textbf{985} (2024), 114350.
+\href{https://doi.org/10.1016/j.tcs.2023.114350}{doi:10.1016/j.tcs.2023.114350}.
+Numbering follows the
+\href{https://zhangshenxing.github.io/publications/Zhang2024tcs\%20On\%20the\%20linearity\%20of\%20the\%20periods\%20of\%20subtraction\%20games.pdf}{author's revision of 30 July 2025}.
+\bibitem{zhao} R. Zhao, Q. Zhang and Z. Shi, \emph{Quadratic periods and preperiods
+in subtraction games with one varying move},
+\href{https://arxiv.org/abs/2611.28065v1}{arXiv:2611.28065v1} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}

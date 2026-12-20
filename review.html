@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14 步循环之前 · 取石游戏的二次前周期</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5f0;color:#15343b;font:16px/1.75 "Microsoft YaHei",system-ui,sans-serif;margin:0}main{max-width:1040px;margin:auto;padding:32px 36px 60px}header{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.12em;color:#466165;border-bottom:1px solid #cbd6cf;padding-bottom:12px}h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.01em;line-height:1.35}h1{text-wrap:balance;font-size:clamp(28px,4vw,42px);margin:30px 0 12px}h2{font-size:23px;margin:32px 0 8px}p{margin:5px 0 15px}.controller{padding:18px 22px;background:#153e44;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:6px}input{accent-color:#f8c17a;min-width:90px;flex:1;cursor:pointer}button{background:transparent;border:1px solid #91b5b0;border-radius:4px;color:white;font-size:17px;cursor:pointer;width:34px;height:34px}button:focus-visible,input:focus-visible{outline:3px solid orange}output{font:600 21px ui-monospace,Consolas,monospace;min-width:76px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;border-bottom:1px solid #b9ceca;padding:21px 0}small,.muted{font-size:14px;color:#50696b}strong{font-weight:600}b{font:600 30px/1.5 Georgia,serif;display:block;font-variant-numeric:tabular-nums}.pair{color:#9e4b22}code{font-family:Consolas,monospace;font-size:16px}#field>div{display:grid;grid-template-columns:34px repeat(var(--k),1fr) 58px;align-items:center;text-align:center;gap:3px;margin-bottom:3px;font:14px/1.5 Consolas,monospace}#field{min-width:var(--minw);padding:10px 0 5px}#field i{font-style:normal;background:#dfe6e4;border-radius:2px;padding:3px 0}#field .A{background:#d8e2ed;color:#264c76}#field .D{background:#216662;color:white}#field .B,#field .C,#field .F{background:#efb269;color:#572b14;font-weight:bold}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:7px 12px;border-bottom:1px solid #d4ded9;font-size:14px}th{background:#e7ece6}tr.hot{background:#ffe6c6;color:#683406;font-weight:bold}.result{background:#e3efea;color:#174d46;padding:13px 16px;margin:16px 0;border-left:3px solid #23776a}.eq{font:19px/1.6 Georgia,serif}footer{font-size:13px;border-top:1px solid #bccac6;margin-top:28px;padding-top:12px;color:#50696b}@media(max-width:660px){main{padding:18px 16px 40px}.metrics{grid-template-columns:1fr 1fr;gap:6px}.controller{padding:12px;gap:8px}output{min-width:65px;font-size:18px}#moves{display:block;width:100%}b{font-size:26px}}
+</style>
+<main>
+<header><span>组合博弈 · 论文审阅</span><span>定理 1　/　离线演示</span></header>
+<h1>循环只有 14 项，之前要等多久？</h1>
+<p>两人轮流从同一堆石子里拿走 4、6、10 或 <em>c</em> 颗，不能拿的人输。让石子总数 <em>n</em> 从 0 开始依次增大，逐项记下先手能否获胜。下面只改变第四种取法 <em>c</em> = 14<em>k</em> + 1。</p>
+<div class="controller"><output for="k" id="kv"></output><button id="minus" aria-label="减少 k">−</button><input type="range" id="k" min="1" max="32" value="6" aria-label="参数 k"><button id="plus" aria-label="增加 k">+</button><span id="moves"></span></div>
+<div class="metrics" aria-live="polite">
+<div><small>第四种取法 c</small><b id="cv"></b></div><div><small>胜负开始循环的 n</small><b id="dw" class="pair"></b></div><div><small>博弈值开始循环的 n</small><b id="dg"></b></div><div><small>共同最短周期</small><b id="pp"></b></div>
+</div>
+<h2>为什么会出现平方项</h2>
+<p id="why"></p>
+<div class="scroll"><div id="field"></div></div>
+<p class="muted">左侧为行号，右侧为每行最后 5 个博弈值。每个字母表示连续 14 个博弈值，和论文第 2 页一致。星号标记小参数的特殊块。小屏可横向滚动。</p>
+<h2>为什么两个起点刚好差 8</h2>
+<p>博弈值 <em>g</em> 是所有合法后继中没出现的最小非负整数。0 表示先手必败，正数都表示先手必胜。比较相隔 14 项的两个位置，博弈值从 3 变到 2 时，先手照样获胜。</p>
+<div class="scroll"><table><thead><tr><th>石子数 n</th><th>g(n)</th><th>g(n + 14)</th><th>先手胜负</th><th>说明</th></tr></thead><tbody id="data"></tbody></table></div>
+<div class="result" id="status"></div>
+<h2>证明覆盖了哪些情况</h2>
+<p>任意正整数 <em>k</em> 都满足以下公式。前周期按从 0 编号的最早循环起点计算。</p>
+<p class="eq">ℓ(w) = 14k² + 47k + 10　 ·　 ℓ(g) = ℓ(w) + 8</p>
+<p>这个页面从空堆开始逐项重算。找到连续 <em>c</em> 项在平移 14 后完全相同，就能用递推保证后面一直重复。再排除所有更小的周期，并向前比较到最后一次不匹配。若循环还能从更早处以任何周期开始，就能把这对不匹配的值一起平移到循环内，产生矛盾。</p>
+<p>页面只演示有限个参数。对所有正整数 <em>k</em> 的证明见 <code>Main.lean</code> 中的 <code>Delay.result</code>。第二稿也已用 Lean 证明定理 3 的全部余数类和推论 4 的显式界。</p>
+<footer>2026 年 12 月 14 日　｜　论文作者为徐赫铖（Hecheng Xu）。交互演示由 OpenAI Codex 编写，所有计算均在本地运行。</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),slider=el("k");
+const blocks="00001111222233 01021313202231 04001311222233 01021213202031 03001411222233 04001311222033 01321243002011 31024213202031 01021313202031 21323203001011 21223203001011 20303101021213 20203101021213 10102121320203".split(" ");
+function run(){
+const k=+slider.value,c=k*14+1,L=c+4,N=L*(k+5),g=[],w=[],moves=[4,6,10,c];
+for(let n=0;n<N;n++){
+ const next=moves.filter(d=>n>=d).map(d=>n-d);
+ w.push(+next.some(j=>!w[j]));
+ let t=0;while(next.some(j=>g[j]===t))t++;g.push(t)
+}
+function check(a){
+ for(let p=1;p<=14;p++){
+ let i=N-p-1;while(i>=0&&a[i]===a[i+p])i--;
+ if(N-p-1-i>=c)return [i+1,p];
+ }
+ throw Error('缺少重复窗口');
+}
+const [d,p]=check(w),[s,q]=check(g);
+el('kv').value='k = '+k;el('moves').textContent='可取 4、6、10、'+c+' 颗';
+for(const [id,a] of Object.entries({cv:c,dw:d,dg:s,pp:p}))el(id).textContent=a;
+el('why').textContent='每行有 '+k+' 个块，行尾另有 5 项，共 '+L+' 项。'+(k>=4?'看橙色的 B 和 C，它们每行右移一格，身后留下绿色的 D。':'小参数只有少数几行，调大 k 可以看见橙色块逐行右移。')+'行数和行宽都随 k 线性增长。胜负序列的循环起点是 ('+k+' + 3) × '+L+' − 5 = '+d+'。';
+let grid=el('field');grid.style.setProperty('--k',k);grid.style.setProperty('--minw',(100+k*24)+'px');grid.replaceChildren();
+for(let i=0;i<k+5;i++){
+ let row=document.createElement('div');row.innerHTML='<span>'+i+'</span>';
+ for(let j=0;j<k;j++){
+ const a=i*L+j*14,b=g.slice(a,a+14).join(''),id=blocks.indexOf(b),label=id<0?'*':'ABCDEFGHIJKPQT'[id];
+ let cell=document.createElement('i');cell.className=label;cell.textContent=label;cell.title='n = '+a+' … '+(a+13)+'　'+b;row.append(cell)
+ }
+ row.insertAdjacentHTML('beforeend','<span>'+g.slice(i*L+14*k,(i+1)*L).join('')+'</span>');grid.append(row);
+}
+let body=el('data');body.replaceChildren();
+for(let n=d-1;n<=s;n++){
+ let note=n===d-1?'胜负最后一次不同':n===d?'胜负从这里循环':n===s-1?'博弈值最后一次不同':n===s?'博弈值从这里循环':g[n]!==g[n+14]?'胜负相同，数值不同':'一致';
+ let row=document.createElement('tr');if(n===d-1||n===s-1)row.className='hot';
+ for(let t of [n,g[n],g[n+14],(w[n]?'胜':'负')+' → '+(w[n+14]?'胜':'负'),note]){const td=document.createElement('td');td.textContent=t;row.append(td)}
+ body.append(row)
+}
+const ok=d===14*k*k+47*k+10&&s===d+8&&p===14&&q===14&&w.every((x,i)=>x===+(g[i]!==0));
+el('status').textContent=ok?'复算一致。两套递推各计算了 '+N+' 项，胜负最后一次不同在 n = '+(d-1)+'，博弈值最后一次不同在 n = '+(s-1)+'。':'复算结果异常，请检查。';
+}
+slider.oninput=run;el('minus').onclick=()=>{slider.stepDown();run()};el('plus').onclick=()=>{slider.stepUp();run()};run();
+</script>
+</html>

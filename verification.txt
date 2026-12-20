@@ -1,0 +1,57 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+PASS regenerated Rows.lean
+PASS regenerated Classes.lean
+Checking Core.lean
+Checking Rows.lean
+Checking Main.lean
+'Delay.game_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Bridge.lean
+'Bridge.beats_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge.sg_from_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge.sg_unique' depends on axioms: [propext, Quot.sound]
+'Bridge.play_from_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge.play_unique' depends on axioms: [propext, Quot.sound]
+'Bridge.minima_iff' depends on axioms: [propext, Quot.sound]
+'Bridge.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bridge.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Windows.lean
+Checking Classes.lean
+Checking Mean.lean
+'Delay.Table.corollary4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.Table.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.Table.paperTable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.Table.period_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.Table.onset_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Delay.Table.complete' depends on axioms: [propext, Quot.sound]
+'Delay.Table.mean' depends on axioms: [propext, Quot.sound]
+PASS checked Examples.lean
+  Delay.game_rule #[propext, Quot.sound, Classical.choice]
+Core replayed 113 constants including 88 theorem declarations
+Rows replayed 48 constants including 37 theorem declarations
+  Delay.unbounded #[propext, Quot.sound, Classical.choice]
+  Delay.result #[propext, Quot.sound, Classical.choice]
+Main replayed 80 constants including 69 theorem declarations
+  Bridge.paper #[propext, Quot.sound, Classical.choice]
+  Bridge.unbounded #[propext, Quot.sound, Classical.choice]
+  Bridge.minima_iff #[propext, Quot.sound]
+  Bridge.beats_affine #[propext, Quot.sound, Classical.choice]
+Bridge replayed 42 constants including 36 theorem declarations
+Windows replayed 77 constants including 71 theorem declarations
+Classes replayed 60 constants including 60 theorem declarations
+  Delay.Table.corollary4 #[propext, Quot.sound, Classical.choice]
+  Delay.Table.classification #[propext, Quot.sound, Classical.choice]
+  Delay.Table.paperTable #[propext, Quot.sound, Classical.choice]
+Mean replayed 85 constants including 76 theorem declarations
+PASS. Replayed 505 constants, 437 theorems, 362 unsafe/partial skipped.
+PASS row certificate: 18 games, 42,801 heaps per recurrence
+PASS other residues: 107 games, 12,492 heaps per recurrence
+PASS cross-check: 1017 games, 7,448,346 heaps per recurrence
+c     outcome start    Grundy start     period
+15    71               79               14
+29    160              168              14
+43    277              285              14
+57    422              430              14
+141   1880             1888             14
+1401  144710           144718           14
