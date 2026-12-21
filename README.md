@@ -4,7 +4,7 @@
 
 Research preprint · 20 December 2026 · [MIT license for code](#license)
 
-[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Lean statements](Mean.lean#L84) · [Verification log](verification.txt) · [中文 OI 交互题解](guide.html)
+[Paper (PDF)](main.pdf) · [ai.viXra](https://ai.vixra.org/abs/2612.0051) · [LaTeX source](main.tex) · [Lean statements](Mean.lean#L84) · [Verification log](verification.txt) · [中文 OI 交互题解](guide.html)
 
 Fix the moves $4,6,10$ in a normal-play subtraction game and allow one additional move $c>10$. **How long does it take for the win/loss pattern to repeat?**
 
